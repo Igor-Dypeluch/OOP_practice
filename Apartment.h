@@ -17,6 +17,16 @@ private:
     bool corner;
 
 public:
+    Apartment();
+
+    Apartment(int id, int number, double area,
+              int floor, int rooms, string street,
+              bool sunnySide, bool corner);
+
+    Apartment(const Apartment &other);
+
+    ~Apartment();
+
     int getId() const;
     int getNumber() const;
     double getArea() const;

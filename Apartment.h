@@ -36,6 +36,7 @@ public:
     bool isSunnySide() const;
     bool isCorner() const;
     friend istream& operator>>(istream& in, Apartment& apartment);
+    friend ostream& operator<<(ostream& out, const Apartment& apartment);
 };
 
 #endif

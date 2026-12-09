@@ -9,4 +9,7 @@ int main() {
     Apartment apartment1, apartment2, apartment3;
 
     cin >> apartment1 >> apartment2 >> apartment3;
+    cout << apartment1 << endl;
+    cout << apartment2 << endl;
+    cout << apartment3 << endl;
 }

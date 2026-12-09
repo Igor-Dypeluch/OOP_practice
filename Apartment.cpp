@@ -1,4 +1,5 @@
 #include "Apartment.h"
+#include "iostream"
 
 Apartment::Apartment()
     : id(0), number(0), area(0), floor(0), rooms(0), street(""), sunnySide(false), corner(false) {}
@@ -24,3 +25,30 @@ int Apartment::getRooms() const { return rooms; }
 string Apartment::getStreet() const { return street; }
 bool Apartment::isSunnySide() const { return sunnySide; }
 bool Apartment::isCorner() const { return corner; }
+istream& operator>>(istream& in, Apartment& apartment) {
+    cout <<"Введіть ID: ";
+    in >> apartment.id;
+
+    cout <<"Введіть номер квартири: ";
+    in >> apartment.number;
+
+    cout <<"Введіть площу квартири: ";
+    in >> apartment.area;
+
+    cout <<"Введіть поверх: ";
+    in >> apartment.floor;
+
+    cout << "Введіть кількість кімнат: ";
+    in >> apartment.rooms;
+
+    cout << "Введіть назву вулиці: ";
+    getline(in >> ws, apartment.street);
+
+    cout << "Сонячна сторона (1 - так, 0 - ні): ";
+    in >> apartment.sunnySide;
+
+    cout << "Кутова квартира (1 - так, 0 - ні): ";
+    in >> apartment.corner;
+
+    return in;
+}

@@ -35,6 +35,7 @@ public:
     string getStreet() const;
     bool isSunnySide() const;
     bool isCorner() const;
+    friend istream& operator>>(istream& in, Apartment& apartment);
 };
 
 #endif

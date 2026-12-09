@@ -37,6 +37,7 @@ public:
     bool isCorner() const;
     friend istream& operator>>(istream& in, Apartment& apartment);
     friend ostream& operator<<(ostream& out, const Apartment& apartment);
+    bool operator==(const Apartment& other) const;
 };
 
 #endif

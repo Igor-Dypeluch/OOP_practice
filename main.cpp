@@ -12,4 +12,9 @@ int main() {
     cout << apartment1 << endl;
     cout << apartment2 << endl;
     cout << apartment3 << endl;
+
+    if (apartment1 == apartment2)
+        cout << "Квартири однакові" << endl;
+    else
+        cout << "Квартири різні" << endl;
 }

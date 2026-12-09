@@ -65,3 +65,14 @@ ostream& operator<<(ostream& out, const Apartment& apartment)
 
     return out;
 }
+bool Apartment::operator==(const Apartment& other) const
+{
+    return id == other.id &&
+           number == other.number &&
+           area == other.area &&
+           floor == other.floor &&
+           rooms == other.rooms &&
+           street == other.street &&
+           sunnySide == other.sunnySide &&
+           corner == other.corner;
+}

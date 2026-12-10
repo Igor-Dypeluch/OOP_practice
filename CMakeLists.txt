@@ -10,4 +10,6 @@ add_executable(PR_1
         Apartment.h
         HotelRoom.h
         HotelRoom.cpp
+        Accommodation.h
+        Accommodation.cpp
 )

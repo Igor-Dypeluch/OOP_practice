@@ -3,17 +3,13 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include "Accommodation.h"
 
 using namespace std;
 
-class HotelRoom
+class HotelRoom : public Accommodation
 {
 private:
-    int id;
-    int number;
-    int floor;
-    int rooms;
-    string street;
     double pricePerDay;
     vector<string> services;
 
@@ -26,13 +22,8 @@ public:
 
     HotelRoom(const HotelRoom& other);
 
-    ~HotelRoom();
-
-    int getId() const;
-    int getNumber() const;
-    int getFloor() const;
-    int getRooms() const;
-    string getStreet() const;
+    ~HotelRoom() override;
+    
     double getPricePerDay() const;
     vector<string> getServices() const;
 

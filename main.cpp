@@ -5,51 +5,65 @@
 
 using namespace std;
 
+int menu()
+{
+    int choice;
+
+    do
+    {
+        cout << "\n1. Квартира"<< endl;
+        cout << "2. Готельний номер"<< endl;
+        cout << "Виберіть тип об'єкта: "<< endl;
+        cin >> choice;
+    } while (choice != 1 && choice != 2);
+
+    return choice;
+}
+
 int main()
 {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
 
-    Apartment apartment1, apartment2;
-    HotelRoom room1, room2;
+    Accommodation* objects[5] = {};
 
-    cout << "Введення першої квартири:" << endl;
-    cin >> apartment1;
+    for (int i = 0; i < 5; i++)
+    {
+        cout << "Створення об'єкта "<< i + 1<< endl;
 
-    cout << "\nВведення другої квартири:" << endl;
-    cin >> apartment2;
+        int choice = menu();
 
-    cout << "\nВведення першого готельного номера:" << endl;
-    cin >> room1;
+        if (choice == 1)
+        {
+            Apartment* apartment = new Apartment();
+            objects[i] = apartment;
+            cin >> *apartment;
+        }
+        else if (choice == 2)
+        {
+            HotelRoom* room = new HotelRoom();
+            objects[i] = room;
+            cin >> *room;
+        }
+    }
 
-    cout << "\nВведення другого готельного номера:" << endl;
-    cin >> room2;
+    cout << "\nДані всіх об'єктів:" << endl;
 
-    cout << "\nПерша квартира:" << endl;
-    cout << apartment1;
+    for (int i = 0; i < 5; i++)
+    {
+        cout << "\nОб'єкт " << i + 1 << endl;
+        cout << "Тип об'єкта: " << objects[i]->getType() << endl;
 
-    cout << "\nДруга квартира:" << endl;
-    cout << apartment2;
+        if (objects[i]->getType() == "Квартира")
+            cout << *(Apartment*)objects[i];
+        else if (objects[i]->getType() == "Готельний номер")
+            cout << *(HotelRoom*)objects[i];
+    }
 
-    cout << "\nПерший готельний номер:" << endl;
-    cout << room1;
-
-    cout << "\nДругий готельний номер:" << endl;
-    cout << room2;
-
-    cout << "\nПорівняння квартир:" << endl;
-
-    if (apartment1 == apartment2)
-        cout << "Квартири однакові" << endl;
-    else
-        cout << "Квартири різні" << endl;
-
-    cout << "\nПорівняння готельних номерів:" << endl;
-
-    if (room1 == room2)
-        cout << "Готельні номери однакові" << endl;
-    else
-        cout << "Готельні номери різні" << endl;
+    for (int i = 0; i < 5; i++)
+    {
+        delete objects[i];
+    }
 
     return 0;
 }

@@ -12,6 +12,7 @@ Apartment::Apartment(const Apartment& other)
 
 Apartment::~Apartment() {}
 
+string Apartment::getType() const { return "Квартира"; }
 double Apartment::getArea() const { return area; }
 bool Apartment::isSunnySide() const { return sunnySide; }
 bool Apartment::isCorner() const { return corner; }

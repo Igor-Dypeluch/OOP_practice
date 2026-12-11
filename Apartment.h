@@ -24,6 +24,7 @@ public:
 
     ~Apartment() override;
 
+    string getType() const override;
     double getArea() const;
     bool isSunnySide() const;
     bool isCorner() const;

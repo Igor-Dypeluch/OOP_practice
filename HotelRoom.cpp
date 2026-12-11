@@ -11,6 +11,7 @@ HotelRoom::HotelRoom(const HotelRoom& other)
 
 HotelRoom::~HotelRoom() {}
 
+string HotelRoom::getType() const { return "Готельний номер"; }
 double HotelRoom::getPricePerDay() const { return pricePerDay; }
 vector<string> HotelRoom::getServices() const { return services; }
 

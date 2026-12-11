@@ -23,7 +23,8 @@ public:
     HotelRoom(const HotelRoom& other);
 
     ~HotelRoom() override;
-    
+
+    string getType() const override;
     double getPricePerDay() const;
     vector<string> getServices() const;
 

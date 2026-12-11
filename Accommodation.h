@@ -26,6 +26,7 @@ public:
 
     virtual ~Accommodation();
 
+    virtual string getType() const;
     int getId() const;
     int getNumber() const;
     int getFloor() const;

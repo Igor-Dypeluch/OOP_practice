@@ -12,4 +12,5 @@ add_executable(PR_1
         HotelRoom.cpp
         Accommodation.h
         Accommodation.cpp
+        Vector.h
 )

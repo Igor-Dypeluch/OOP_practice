@@ -14,7 +14,7 @@ protected:
     string street;
 
     void input(istream& in);
-    void output(ostream& out) const;
+    virtual void output(ostream& out) const;
 
 public:
     Accommodation();
@@ -34,5 +34,6 @@ public:
     string getStreet() const;
 
     bool operator==(const Accommodation& other) const;
+    friend ostream& operator<<(ostream& out, const Accommodation& obj);
 };
 #endif //PR_1_ACCOMMODATION_H

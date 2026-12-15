@@ -1,6 +1,8 @@
 #include <iostream>
 #include <windows.h>
-#include "Vector.h"
+#include <vector>
+#include <algorithm>
+#include <ctime>
 #include "Apartment.h"
 #include "HotelRoom.h"
 
@@ -27,87 +29,110 @@ int main()
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
 
+    srand(time(0));
 
-    Vector<int> integers;
-    Vector<long> longs;
-    Vector<float> floats;
-    Vector<double> doubles;
+    vector<int> odd(10);
+    vector<int> even(10);
+    vector<int> merged(20);
 
-    integers.push_back(10);
-    integers.push_back(20);
-
-    longs.push_back(100000L);
-    longs.push_back(200000L);
-
-    floats.push_back(2.5f);
-    floats.push_back(4.5f);
-
-    doubles.push_back(3.14159);
-    doubles.push_back(6.28318);
-
-    cout << "int: ";
-    for (int i = 0; i < integers.getSize(); i++)
-        cout << integers[i] << " ";
-
-    cout << "\nlong: ";
-    for (int i = 0; i < longs.getSize(); i++)
-        cout << longs[i] << " ";
-
-    cout << "\nfloat: ";
-    for (int i = 0; i < floats.getSize(); i++)
-        cout << floats[i] << " ";
-
-    cout << "\ndouble: ";
-    for (int i = 0; i < doubles.getSize(); i++)
-        cout << doubles[i] << " ";
-
-    cout << "\n\nКількість елементів: "
-         << integers.getSize() << endl;
-
-    cout << "Місткість: "
-         << integers.getCapasity() << endl;
-
-    cout << "Перший елемент: "
-         << integers.at(0) << endl;
-
-    integers.pop_back();
-
-    cout << "Розмір після pop_back: "
-         << integers.getSize() << endl;
-
-    Vector<Accommodation*> objects;
-
-    Apartment* apartment1 = new Apartment(
-        1, 25, 65.5, 3, 2, "Шевченка", true, false);
-
-    Apartment* apartment2 = new Apartment(
-        2, 30, 80.5, 4, 3, "Франка", false, true);
-
-    HotelRoom* room1 = new HotelRoom(
-        3, 101, 1, 2, "Грушевського",
-        1500, {"Міні-бар", "Сніданок"});
-
-    HotelRoom* room2 = new HotelRoom(
-        4, 205, 2, 3, "Шевченка",
-        2000, {"Прибирання", "Wi-Fi"});
-
-    objects.push_back(apartment1);
-    objects.push_back(apartment2);
-    objects.push_back(room1);
-    objects.push_back(room2);
-
-    cout << "\nТипи об'єктів:" << endl;
-
-    for (int i = 0; i < objects.getSize(); i++)
+    for (int i = 0; i < odd.size(); i++)
     {
-        cout << "Об'єкт " << i + 1 << ": "
-             << objects[i]->getType() << endl;
+        odd[i] = i * 10 + rand() % 3 * 2 + 1;
     }
 
-    for (int i = 0; i < objects.getSize(); i++)
+    int k = 0;
+
+    for (auto it = even.begin(); it != even.end(); it++)
     {
+        *it = k * 10 + rand() % 3 * 2;
+        k++;
+    }
+
+    sort(odd.begin(), odd.end());
+    sort(even.begin(), even.end());
+
+    merge(odd.begin(), odd.end(),
+          even.begin(), even.end(),
+          merged.begin());
+
+    cout << "Непарні числа: ";
+    for (int i = 0; i < odd.size(); i++)
+        cout << odd[i] << " ";
+
+    cout << "\nПарні числа: ";
+    for (int i = 0; i < even.size(); i++)
+        cout << even[i] << " ";
+
+    cout << "\nОб'єднаний вектор: ";
+    for (int i = 0; i < merged.size(); i++)
+        cout << merged[i] << " ";
+
+    cout << endl;
+
+    vector<Accommodation*> objects;
+
+    int n;
+
+    cout << "\nВведіть кількість об'єктів: ";
+    cin >> n;
+
+    for (int i = 0; i < n; i++)
+    {
+        int choice = menu();
+
+        if (choice == 1)
+        {
+            Apartment* apartment = new Apartment();
+
+            cin >> *apartment;
+            objects.push_back(apartment);
+        }
+        else if (choice == 2)
+        {
+            HotelRoom* room = new HotelRoom();
+
+            cin >> *room;
+            objects.push_back(room);
+        }
+    }
+
+    vector<Accommodation*> objects2 = objects;
+
+    for (int i = 0; i < objects.size();)
+    {
+        if (objects[i]->getType() == "Квартира")
+            objects.erase(objects.begin() + i);
+        else
+            i++;
+    }
+
+    for (int i = 0; i < objects2.size();)
+    {
+        if (objects2[i]->getType() == "Готельний номер")
+            objects2.erase(objects2.begin() + i);
+        else
+            i++;
+    }
+
+    cout << "\nПерший вектор:" << endl;
+
+    for (int i = 0; i < objects.size(); i++)
+    {
+        cout << *objects[i] << endl;
+    }
+
+    cout << "\nДругий вектор:" << endl;
+
+    for (int i = 0; i < objects2.size(); i++)
+    {
+        cout << *objects2[i] << endl;
+    }
+
+    for (int i = 0; i < objects.size(); i++)
         delete objects[i];
-    }
+
+    for (int i = 0; i < objects2.size(); i++)
+        delete objects2[i];
 
     return 0;
 }

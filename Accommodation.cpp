@@ -46,6 +46,12 @@ void Accommodation::output(ostream& out) const
     out << "Вулиця: " << street << endl;
 }
 
+ostream& operator<<(ostream& out, const Accommodation& obj)
+{
+    obj.output(out);
+    return out;
+}
+
 bool Accommodation::operator==(const Accommodation& other) const
 {
     return id == other.id &&

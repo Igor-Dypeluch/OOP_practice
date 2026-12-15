@@ -29,7 +29,7 @@ public:
     vector<string> getServices() const;
 
     friend istream& operator>>(istream& in, HotelRoom& room);
-    friend ostream& operator<<(ostream& out, const HotelRoom& room);
+    void output(ostream& out) const override;
 
     bool operator==(const HotelRoom& other) const;
 };

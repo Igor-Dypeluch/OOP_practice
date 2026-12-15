@@ -42,19 +42,17 @@ istream& operator>>(istream& in, HotelRoom& room)
     return in;
 }
 
-ostream& operator<<(ostream& out, const HotelRoom& room)
+void HotelRoom::output(ostream& out) const
 {
-    room.output(out);
+    Accommodation::output(out);
 
-    out << "Вартість за день: " << room.pricePerDay << endl;
+    out << "Вартість за день: " << pricePerDay << endl;
     out << "Додаткові послуги: " << endl;
 
-    for (const string& service : room.services)
+    for (const string& service : services)
     {
         out << service << endl;
     }
-
-    return out;
 }
 
 bool HotelRoom::operator==(const HotelRoom& other) const

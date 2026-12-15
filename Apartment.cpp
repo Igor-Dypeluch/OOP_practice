@@ -31,14 +31,13 @@ istream& operator>>(istream& in, Apartment& apartment) {
 
     return in;
 }
-ostream& operator<<(ostream& out, const Apartment& apartment)
+void Apartment::output(ostream& out) const
 {
-    apartment.output(out);
-    out << "Площа: " << apartment.area << endl;
-    out << "Сонячна сторона: " << (apartment.sunnySide ? "Так" : "Ні") << endl;
-    out << "Кутова квартира: " << (apartment.corner ? "Так" : "Ні") << endl;
+    Accommodation::output(out);
 
-    return out;
+    out << "Площа: " << area << endl;
+    out << "Сонячна сторона: " << (sunnySide ? "Так" : "Ні") << endl;
+    out << "Кутова квартира: " << (corner ? "Так" : "Ні") << endl;
 }
 bool Apartment::operator==(const Apartment& other) const
 {

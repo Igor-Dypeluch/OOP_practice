@@ -28,9 +28,9 @@ public:
     double getArea() const;
     bool isSunnySide() const;
     bool isCorner() const;
+    void output(ostream& out) const override;
 
     friend istream& operator>>(istream& in, Apartment& apartment);
-    friend ostream& operator<<(ostream& out, const Apartment& apartment);
 
     bool operator==(const Apartment& other) const;
 };

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>788</width>
+    <height>454</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Квартира</string>
+  </property>
+  <widget class="QWidget" name="wgtCentral">
+   <layout class="QVBoxLayout" name="vLayoutMain">
+    <property name="spacing">
+     <number>12</number>
+    </property>
+    <property name="leftMargin">
+     <number>16</number>
+    </property>
+    <property name="topMargin">
+     <number>16</number>
+    </property>
+    <property name="rightMargin">
+     <number>16</number>
+    </property>
+    <property name="bottomMargin">
+     <number>16</number>
+    </property>
+    <item>
+     <widget class="QGroupBox" name="gbApartment">
+      <property name="title">
+       <string>Дані квартири</string>
+      </property>
+      <layout class="QFormLayout" name="formApartment">
+       <property name="fieldGrowthPolicy">
+        <enum>QFormLayout::FieldGrowthPolicy::AllNonFixedFieldsGrow</enum>
+       </property>
+       <property name="rowWrapPolicy">
+        <enum>QFormLayout::RowWrapPolicy::WrapLongRows</enum>
+       </property>
+       <item row="0" column="0">
+        <widget class="QLabel" name="lblId">
+         <property name="text">
+          <string>ID</string>
+         </property>
+         <property name="buddy">
+          <cstring>leId</cstring>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QLineEdit" name="leId"/>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="lblNumber">
+         <property name="text">
+          <string>Номер квартири</string>
+         </property>
+         <property name="buddy">
+          <cstring>leNumber</cstring>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLineEdit" name="leNumber"/>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="lblArea">
+         <property name="text">
+          <string>Площа, м²</string>
+         </property>
+         <property name="buddy">
+          <cstring>leArea</cstring>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLineEdit" name="leArea"/>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="lblFloor">
+         <property name="text">
+          <string>Поверх</string>
+         </property>
+         <property name="buddy">
+          <cstring>leFloor</cstring>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QLineEdit" name="leFloor"/>
+       </item>
+       <item row="4" column="0">
+        <widget class="QLabel" name="lblRooms">
+         <property name="text">
+          <string>Кількість кімнат</string>
+         </property>
+         <property name="buddy">
+          <cstring>leRooms</cstring>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <widget class="QLineEdit" name="leRooms"/>
+       </item>
+       <item row="5" column="0">
+        <widget class="QLabel" name="lblStreet">
+         <property name="text">
+          <string>Вулиця</string>
+         </property>
+         <property name="buddy">
+          <cstring>leStreet</cstring>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="1">
+        <widget class="QLineEdit" name="leStreet"/>
+       </item>
+       <item row="6" column="1">
+        <layout class="QHBoxLayout" name="hLayoutOptions">
+         <item>
+          <widget class="QCheckBox" name="cbSunnySide">
+           <property name="text">
+            <string>Сонячна сторона</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="cbCorner">
+           <property name="text">
+            <string>Кутова квартира</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="hLayoutButtons">
+      <item>
+       <spacer name="spButtons">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pbCreateObject">
+        <property name="text">
+         <string>Створити об’єкт</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <spacer name="spBottom">
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+      <property name="sizeHint" stdset="0">
+       <size>
+        <width>0</width>
+        <height>0</height>
+       </size>
+      </property>
+     </spacer>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="mbMain">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>788</width>
+     <height>21</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="mnuObject">
+    <property name="title">
+     <string>Об’єкт</string>
+    </property>
+    <addaction name="actCreateObject"/>
+    <addaction name="actShowObject"/>
+    <addaction name="separator"/>
+    <addaction name="actExit"/>
+   </widget>
+   <addaction name="mnuObject"/>
+  </widget>
+  <widget class="QStatusBar" name="sbMain"/>
+  <action name="actCreateObject">
+   <property name="text">
+    <string>Створити об’єкт</string>
+   </property>
+  </action>
+  <action name="actShowObject">
+   <property name="text">
+    <string>Відобразити створений об’єкт</string>
+   </property>
+  </action>
+  <action name="actExit">
+   <property name="text">
+    <string>Вихід</string>
+   </property>
+  </action>
+ </widget>
+ <tabstops>
+  <tabstop>leId</tabstop>
+  <tabstop>leNumber</tabstop>
+  <tabstop>leArea</tabstop>
+  <tabstop>leFloor</tabstop>
+  <tabstop>leRooms</tabstop>
+  <tabstop>leStreet</tabstop>
+  <tabstop>cbSunnySide</tabstop>
+  <tabstop>cbCorner</tabstop>
+  <tabstop>pbCreateObject</tabstop>
+ </tabstops>
+ <resources/>
+ <connections/>
+</ui>

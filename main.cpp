@@ -1,5 +1,7 @@
 #include <iostream>
 #include <windows.h>
+#include <list>
+#include <map>
 #include <vector>
 #include <algorithm>
 #include <ctime>
@@ -8,18 +10,34 @@
 
 using namespace std;
 
+void printList(const list<int>& numbers)
+{
+    for (auto it = numbers.begin(); it != numbers.end(); ++it)
+    {
+        cout << *it << " ";
+    }
+    cout << endl;
+}
+
+void sortList(list<int>& numbers)
+{
+    vector<int> temp(numbers.begin(), numbers.end());
+
+    sort(temp.begin(), temp.end());
+
+    copy(temp.begin(), temp.end(), numbers.begin());
+}
+
 int menu()
 {
-    int choice;
+    int choice = 0;
 
-    do
-    {
-        cout << "\n1. Квартира" << endl;
-        cout << "2. Готельний номер" << endl;
-        cout << "Оберіть тип об'єкта: ";
-        cin >> choice;
-
-    } while (cin && choice != 1 && choice != 2);
+    cout << "\n1. Додати об'єкти в map" << endl;
+    cout << "2. Знайти об'єкт за ID" << endl;
+    cout << "3. Вивести всі об'єкти" << endl;
+    cout << "0. Вихід" << endl;
+    cout << "Ваш вибір: ";
+    cin >> choice;
 
     return choice;
 }
@@ -31,13 +49,13 @@ int main()
 
     srand(time(0));
 
-    vector<int> odd(10);
-    vector<int> even(10);
-    vector<int> merged(20);
+    list<int> odd;
+    list<int> even(10);
+    list<int> merged;
 
-    for (int i = 0; i < odd.size(); i++)
+    for (int i = 0; i < 10; i++)
     {
-        odd[i] = i * 10 + rand() % 3 * 2 + 1;
+        odd.push_back(i * 10 + rand() % 3 * 2 + 1);
     }
 
     int k = 0;
@@ -48,91 +66,100 @@ int main()
         k++;
     }
 
-    sort(odd.begin(), odd.end());
-    sort(even.begin(), even.end());
+    sortList(odd);
+    sortList(even);
 
     merge(odd.begin(), odd.end(),
           even.begin(), even.end(),
-          merged.begin());
+          back_inserter(merged));
 
     cout << "Непарні числа: ";
-    for (int i = 0; i < odd.size(); i++)
-        cout << odd[i] << " ";
+    printList(odd);
 
-    cout << "\nПарні числа: ";
-    for (int i = 0; i < even.size(); i++)
-        cout << even[i] << " ";
+    cout << "Парні числа: ";
+    printList(even);
 
-    cout << "\nОб'єднаний вектор: ";
-    for (int i = 0; i < merged.size(); i++)
-        cout << merged[i] << " ";
+    cout << "Об'єднаний список: ";
+    printList(merged);
 
     cout << endl;
 
-    vector<Accommodation*> objects;
+    map<int, Accommodation*> objects;
 
-    int n;
-
-    cout << "\nВведіть кількість об'єктів: ";
-    cin >> n;
-
-    for (int i = 0; i < n; i++)
+    while (true)
     {
         int choice = menu();
 
+        if (choice == 0)
+            break;
+
         if (choice == 1)
         {
-            Apartment* apartment = new Apartment();
+            int n = 0;
 
-            cin >> *apartment;
-            objects.push_back(apartment);
+            cout << "\nВведіть кількість об'єктів: ";
+            cin >> n;
+
+            for (int i = 0; i < n; i++)
+            {
+                int type = 0;
+
+                cout << "\n1. Квартира" << endl;
+                cout << "2. Готельний номер" << endl;
+                cout << "Оберіть тип об'єкта: ";
+                cin >> type;
+
+                Accommodation* object;
+
+                if (type == 1)
+                {
+                    Apartment* apartment = new Apartment();
+
+                    cin >> *apartment;
+                    object = apartment;
+                }
+                else if (type == 2)
+                {
+                    HotelRoom* room = new HotelRoom();
+
+                    cin >> *room;
+                    object = room;
+                }
+                else
+                {
+                    cout << "Невідомий тип об'єкта." << endl;
+                    continue;
+                }
+
+                int id = object->getId();
+                if (!objects.emplace(id, object).second)
+                {
+                    cout << "Об'єкт з ID " << id << " вже існує." << endl;
+                    delete object;
+                }
+            }
         }
         else if (choice == 2)
         {
-            HotelRoom* room = new HotelRoom();
+            int id = 0;
+            cout << "Введіть ID: ";
+            cin >> id;
 
-            cin >> *room;
-            objects.push_back(room);
+            auto it = objects.find(id);
+            if (it != objects.end())
+                cout << *it->second << endl;
+            else
+                cout << "Об'єкт з ID " << id << " не знайдено." << endl;
+        }
+        else if (choice == 3)
+        {
+            for (const auto& [id, object] : objects)
+                cout << *object << endl;
         }
     }
 
-    vector<Accommodation*> objects2 = objects;
-
-    for (int i = 0; i < objects.size();)
-    {
-        if (objects[i]->getType() == "Квартира")
-            objects.erase(objects.begin() + i);
-        else
-            i++;
-    }
-
-    for (int i = 0; i < objects2.size();)
-    {
-        if (objects2[i]->getType() == "Готельний номер")
-            objects2.erase(objects2.begin() + i);
-        else
-            i++;
-    }
-
-    cout << "\nПерший вектор:" << endl;
-
-    for (int i = 0; i < objects.size(); i++)
-    {
-        cout << *objects[i] << endl;
-    }
-
-    cout << "\nДругий вектор:" << endl;
-
-    for (int i = 0; i < objects2.size(); i++)
-    {
-        cout << *objects2[i] << endl;
-    }
-
-    for (int i = 0; i < objects.size(); i++)
-        delete objects[i];
-
-    for (int i = 0; i < objects2.size(); i++)
-        delete objects2[i];
+    for (const auto& [id, object] : objects)
+        delete object;
 
     return 0;
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ApartmentListDialog</class>
+ <widget class="QDialog" name="ApartmentListDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>430</width><height>290</height></rect></property>
+  <property name="windowTitle"><string>Список квартир</string></property>
+  <property name="windowModality"><enum>Qt::NonModal</enum></property>
+  <layout class="QVBoxLayout" name="vLayoutList">
+   <item>
+    <widget class="QListWidget" name="lwApartments"/>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

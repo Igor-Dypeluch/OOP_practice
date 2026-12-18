@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>525</width><height>190</height></rect></property>
+  <property name="windowTitle"><string>Квартири та готельні номери</string></property>
+  <widget class="QWidget" name="wgtCentral">
+   <layout class="QVBoxLayout" name="vLayoutMain">
+    <item>
+     <layout class="QHBoxLayout" name="hLayoutGroups">
+      <item>
+       <widget class="QGroupBox" name="gbApartments">
+        <property name="title"><string>Квартири</string></property>
+        <layout class="QVBoxLayout" name="vLayoutApartments">
+         <item>
+          <widget class="QPushButton" name="pbCreateApartment">
+           <property name="text"><string>Створити квартиру</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pbToggleApartments">
+           <property name="text"><string>Показати / приховати список</string></property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="gbHotelRooms">
+        <property name="title"><string>Готельні номери</string></property>
+        <layout class="QVBoxLayout" name="vLayoutHotelRooms">
+         <item>
+          <widget class="QPushButton" name="pbCreateHotelRoom">
+           <property name="text"><string>Створити номер</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pbToggleHotelRooms">
+           <property name="text"><string>Показати / приховати список</string></property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <spacer name="spMain">
+      <property name="orientation"><enum>Qt::Vertical</enum></property>
+      <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+     </spacer>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="hLayoutExit">
+      <item>
+       <spacer name="spExit">
+        <property name="orientation"><enum>Qt::Horizontal</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QPushButton" name="pbExit">
+        <property name="text"><string>Вихід</string></property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

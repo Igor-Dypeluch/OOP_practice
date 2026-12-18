@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ApartmentDialog</class>
+ <widget class="QDialog" name="ApartmentDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>420</width><height>330</height></rect></property>
+  <property name="windowTitle"><string>Створити квартиру</string></property>
+  <property name="windowModality"><enum>Qt::ApplicationModal</enum></property>
+  <layout class="QVBoxLayout" name="vLayoutDialog">
+   <item>
+    <layout class="QFormLayout" name="formDetails">
+     <property name="fieldGrowthPolicy"><enum>QFormLayout::AllNonFixedFieldsGrow</enum></property>
+     <property name="rowWrapPolicy"><enum>QFormLayout::WrapLongRows</enum></property>
+     <item row="0" column="0">
+      <widget class="QLabel" name="lblId">
+       <property name="text"><string>ID</string></property>
+       <property name="buddy"><cstring>leId</cstring></property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="leId"/>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="lblNumber">
+       <property name="text"><string>Номер квартири</string></property>
+       <property name="buddy"><cstring>leNumber</cstring></property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QLineEdit" name="leNumber"/>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="lblFloor">
+       <property name="text"><string>Поверх</string></property>
+       <property name="buddy"><cstring>leFloor</cstring></property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLineEdit" name="leFloor"/>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="lblRooms">
+       <property name="text"><string>Кількість кімнат</string></property>
+       <property name="buddy"><cstring>leRooms</cstring></property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QLineEdit" name="leRooms"/>
+     </item>
+     <item row="4" column="0">
+      <widget class="QLabel" name="lblStreet">
+       <property name="text"><string>Вулиця</string></property>
+       <property name="buddy"><cstring>leStreet</cstring></property>
+      </widget>
+     </item>
+     <item row="4" column="1">
+      <widget class="QLineEdit" name="leStreet"/>
+     </item>
+     <item row="5" column="0">
+      <widget class="QLabel" name="lblArea">
+       <property name="text"><string>Площа, м²</string></property>
+       <property name="buddy"><cstring>leArea</cstring></property>
+      </widget>
+     </item>
+     <item row="5" column="1">
+      <widget class="QLineEdit" name="leArea"/>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="hLayoutOptions">
+     <item>
+      <widget class="QCheckBox" name="cbSunnySide">
+       <property name="text"><string>Сонячна сторона</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="cbCorner">
+       <property name="text"><string>Кутова квартира</string></property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="spOptions">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="spDetails">
+     <property name="orientation"><enum>Qt::Vertical</enum></property>
+     <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+    </spacer>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="hLayoutCreate">
+     <item>
+      <spacer name="spCreate">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pbCreate">
+       <property name="text"><string>Створити</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

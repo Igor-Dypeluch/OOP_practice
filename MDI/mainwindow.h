@@ -3,13 +3,13 @@
 
 #include <QDialog>
 #include <QMainWindow>
-#include <vector>
+#include "sqlitedbmanager.h"
 
 using namespace std;
 
 class Apartment;
 class HotelRoom;
-class QListWidget;
+class QSqlTableModel;
 class Ui_MainWindow;
 class Ui_ApartmentDialog;
 class Ui_HotelRoomDialog;
@@ -31,10 +31,9 @@ private:
     Ui_MainWindow *ui;
     QDialog *apartmentListDialog;
     QDialog *hotelRoomListDialog;
-    QListWidget *apartmentList;
-    QListWidget *hotelRoomList;
-    vector<Apartment *> apartments;
-    vector<HotelRoom *> hotelRooms;
+    SqliteDBManager database;
+    QSqlTableModel *apartmentModel = nullptr;
+    QSqlTableModel *hotelRoomModel = nullptr;
 };
 
 class ApartmentDialog : public QDialog

@@ -1,4 +1,4 @@
-QT += widgets
+QT += widgets sql
 
 CONFIG += c++17
 
@@ -11,13 +11,15 @@ SOURCES += \
     mainwindow.cpp \
     Accommodation.cpp \
     Apartment.cpp \
-    HotelRoom.cpp
+    HotelRoom.cpp \
+    sqlitedbmanager.cpp
 
 HEADERS += \
     mainwindow.h \
     Accommodation.h \
     Apartment.h \
-    HotelRoom.h
+    HotelRoom.h \
+    sqlitedbmanager.h
 
 FORMS += \
     mainwindow.ui \

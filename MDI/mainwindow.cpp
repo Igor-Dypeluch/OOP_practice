@@ -6,12 +6,30 @@
 #include "ui_apartmentlistdialog.h"
 #include "ui_hotelroomlistdialog.h"
 #include "ui_mainwindow.h"
+#include <QHeaderView>
 #include <QMessageBox>
+#include <QSqlTableModel>
 #include <QStringList>
 #include <cmath>
-#include <sstream>
 
 using namespace std;
+
+QSqlTableModel *setupTable(QTableView *view, QSqlDatabase db, const QString &table,
+                          const QStringList &headers)
+{
+    QSqlTableModel *model = new QSqlTableModel(view, db);
+    model->setTable(table);
+    model->setSort(0, Qt::AscendingOrder);
+    model->select();
+    for (int i = 0; i < headers.size(); i++)
+        model->setHeaderData(i, Qt::Horizontal, headers[i]);
+
+    view->setModel(model);
+    view->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    view->horizontalHeader()->setStretchLastSection(true);
+    view->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    return model;
+}
 
 bool readInt(QLineEdit *field, int &value)
 {
@@ -109,13 +127,9 @@ MainWindow::MainWindow(QWidget *parent)
 
     Ui_ApartmentListDialog apartmentListUi;
     apartmentListUi.setupUi(apartmentListDialog);
-    apartmentList = apartmentListUi.lwApartments;
-    apartmentList->setWordWrap(true);
 
     Ui_HotelRoomListDialog hotelRoomListUi;
     hotelRoomListUi.setupUi(hotelRoomListDialog);
-    hotelRoomList = hotelRoomListUi.lwHotelRooms;
-    hotelRoomList->setWordWrap(true);
 
     connect(ui->pbCreateApartment, &QPushButton::clicked, this, &MainWindow::openApartmentDialog);
     connect(ui->pbCreateHotelRoom, &QPushButton::clicked, this, &MainWindow::openHotelRoomDialog);
@@ -126,14 +140,28 @@ MainWindow::MainWindow(QWidget *parent)
         hotelRoomListDialog->setVisible(!hotelRoomListDialog->isVisible());
     });
     connect(ui->pbExit, &QPushButton::clicked, this, &MainWindow::close);
+
+    database.connectToDataBase();
+    if (!database.getDB().isOpen() || !database.createTables())
+    {
+        ui->pbCreateApartment->setEnabled(false);
+        ui->pbCreateHotelRoom->setEnabled(false);
+        QMessageBox::warning(this, "SQLite", "Не вдалося відкрити базу даних або створити таблиці.");
+        return;
+    }
+
+    apartmentModel = setupTable(apartmentListUi.tvApartments, database.getDB(), "apartments",
+                                {"ID", "Номер", "Поверх", "Кімнати", "Вулиця", "Площа, м²",
+                                 "Сонячна сторона (0/1)", "Кутова (0/1)"});
+    hotelRoomModel = setupTable(hotelRoomListUi.tvHotelRooms, database.getDB(), "hotel_rooms",
+                                {"ID", "Номер", "Поверх", "Кімнати", "Вулиця", "Ціна за добу", "Послуги"});
 }
 
 MainWindow::~MainWindow()
 {
-    for (Apartment *apartment : apartments)
-        delete apartment;
-    for (HotelRoom *room : hotelRooms)
-        delete room;
+    delete apartmentModel;
+    delete hotelRoomModel;
+    database.closeDataBase();
     delete ui;
 }
 
@@ -153,16 +181,20 @@ void MainWindow::openHotelRoomDialog()
 
 void MainWindow::addApartment(Apartment *apartment)
 {
-    apartments.push_back(apartment);
-    ostringstream text;
-    text << *apartment;
-    apartmentList->addItem(QString::fromStdString(text.str()).trimmed());
+    const bool saved = database.inserIntoTable(*apartment);
+    delete apartment;
+    if (saved)
+        apartmentModel->select();
+    else
+        QMessageBox::warning(this, "SQLite", "Не вдалося зберегти квартиру. Перевірте, чи її ID унікальний.");
 }
 
 void MainWindow::addHotelRoom(HotelRoom *room)
 {
-    hotelRooms.push_back(room);
-    ostringstream text;
-    text << *room;
-    hotelRoomList->addItem(QString::fromStdString(text.str()).trimmed());
+    const bool saved = database.inserIntoTable(*room);
+    delete room;
+    if (saved)
+        hotelRoomModel->select();
+    else
+        QMessageBox::warning(this, "SQLite", "Не вдалося зберегти номер. Перевірте, чи його ID унікальний.");
 }

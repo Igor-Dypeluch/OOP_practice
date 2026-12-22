@@ -86,3 +86,4 @@ CMakeLists.txt.user*
 # Local SQLite data
 /mdi.sqlite
 /mdi.sqlite-*
+/logfile.txt

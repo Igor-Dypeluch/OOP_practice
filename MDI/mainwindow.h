@@ -25,8 +25,8 @@ public:
 private:
     void openApartmentDialog();
     void openHotelRoomDialog();
-    void addApartment(Apartment *apartment);
-    void addHotelRoom(HotelRoom *room);
+    bool addApartment(Apartment *apartment);
+    bool addHotelRoom(HotelRoom *room);
 
     Ui_MainWindow *ui;
     QDialog *apartmentListDialog;

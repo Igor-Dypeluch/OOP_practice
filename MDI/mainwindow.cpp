@@ -6,13 +6,28 @@
 #include "ui_apartmentlistdialog.h"
 #include "ui_hotelroomlistdialog.h"
 #include "ui_mainwindow.h"
+#include <QFile>
 #include <QHeaderView>
 #include <QMessageBox>
+#include <QSqlError>
 #include <QSqlTableModel>
 #include <QStringList>
+#include <QTextStream>
+#include <QtLogging>
 #include <cmath>
+#include <stdexcept>
 
 using namespace std;
+
+static void writeLog(QtMsgType type, const QMessageLogContext &context, const QString &message)
+{
+    QFile file("logfile.txt");
+    if (file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text))
+    {
+        QTextStream stream(&file);
+        stream << qFormatLogMessage(type, context, message) << '\n';
+    }
+}
 
 QSqlTableModel *setupTable(QTableView *view, QSqlDatabase db, const QString &table,
                           const QStringList &headers)
@@ -20,7 +35,12 @@ QSqlTableModel *setupTable(QTableView *view, QSqlDatabase db, const QString &tab
     QSqlTableModel *model = new QSqlTableModel(view, db);
     model->setTable(table);
     model->setSort(0, Qt::AscendingOrder);
-    model->select();
+    if (!model->select())
+    {
+        const QString error = model->lastError().text();
+        delete model;
+        throw runtime_error(error.toStdString());
+    }
     for (int i = 0; i < headers.size(); i++)
         model->setHeaderData(i, Qt::Horizontal, headers[i]);
 
@@ -31,18 +51,32 @@ QSqlTableModel *setupTable(QTableView *view, QSqlDatabase db, const QString &tab
     return model;
 }
 
-bool readInt(QLineEdit *field, int &value)
+int readInt(QLineEdit *field, const char *error)
 {
     bool ok;
-    value = field->text().toInt(&ok);
-    return ok;
+    const int value = field->text().toInt(&ok);
+    if (!ok)
+        throw invalid_argument(error);
+    return value;
 }
 
-bool readDouble(QLineEdit *field, double &value)
+double readDouble(QLineEdit *field, const char *error)
 {
     bool ok;
-    value = field->text().replace(',', '.').toDouble(&ok);
-    return ok && isfinite(value);
+    const double value = field->text().replace(',', '.').toDouble(&ok);
+    if (!ok || !isfinite(value))
+        throw invalid_argument(error);
+    return value;
+}
+
+static void refreshTable(QSqlTableModel *model, QWidget *parent)
+{
+    if (!model->select())
+    {
+        const QString error = model->lastError().text();
+        qCritical("Оновлення таблиці %s: %s", qUtf8Printable(model->tableName()), qUtf8Printable(error));
+        QMessageBox::warning(parent, "SQLite", "Запис збережено, але таблицю не вдалося оновити.");
+    }
 }
 
 ApartmentDialog::ApartmentDialog(QWidget *parent)
@@ -59,22 +93,26 @@ ApartmentDialog::~ApartmentDialog()
 
 void ApartmentDialog::createApartment()
 {
-    int id, number, floor, rooms;
-    double area;
-    const QString street = ui->leStreet->text().trimmed();
-
-    if (street.isEmpty() || !readInt(ui->leId, id) || !readInt(ui->leNumber, number)
-        || !readInt(ui->leFloor, floor) || !readInt(ui->leRooms, rooms)
-        || !readDouble(ui->leArea, area))
+    try
     {
-        QMessageBox::warning(this, "Дані квартири", "Заповніть вулицю та введіть числа в решту полів.");
-        return;
-    }
+        const QString street = ui->leStreet->text().trimmed();
+        if (street.isEmpty())
+            throw invalid_argument("Введіть назву вулиці.");
 
-    Apartment *apartment = new Apartment(id, number, area, floor, rooms, street.toStdString(),
-                                         ui->cbSunnySide->isChecked(), ui->cbCorner->isChecked());
-    apartmentCreated(apartment);
-    accept();
+        const int id = readInt(ui->leId, "Введіть ціле число в поле ID.");
+        const int number = readInt(ui->leNumber, "Введіть ціле число в поле номера.");
+        const int floor = readInt(ui->leFloor, "Введіть ціле число в поле поверху.");
+        const int rooms = readInt(ui->leRooms, "Введіть цілу кількість кімнат.");
+        const double area = readDouble(ui->leArea, "Введіть число в поле площі.");
+        Apartment *apartment = new Apartment(id, number, area, floor, rooms, street.toStdString(),
+                                             ui->cbSunnySide->isChecked(), ui->cbCorner->isChecked());
+        apartmentCreated(apartment);
+    }
+    catch (const invalid_argument &error)
+    {
+        qWarning("Введення даних квартири: %s", error.what());
+        QMessageBox::warning(this, "Дані квартири", QString::fromUtf8(error.what()));
+    }
 }
 
 HotelRoomDialog::HotelRoomDialog(QWidget *parent)
@@ -91,30 +129,35 @@ HotelRoomDialog::~HotelRoomDialog()
 
 void HotelRoomDialog::createHotelRoom()
 {
-    int id, number, floor, rooms;
-    double price;
-    const QString street = ui->leStreet->text().trimmed();
-
-    if (street.isEmpty() || !readInt(ui->leId, id) || !readInt(ui->leNumber, number)
-        || !readInt(ui->leFloor, floor) || !readInt(ui->leRooms, rooms)
-        || !readDouble(ui->lePricePerDay, price))
+    try
     {
-        QMessageBox::warning(this, "Дані готельного номера", "Заповніть вулицю та введіть числа в числові поля.");
-        return;
-    }
+        const QString street = ui->leStreet->text().trimmed();
+        if (street.isEmpty())
+            throw invalid_argument("Введіть назву вулиці.");
 
-    vector<string> services;
-    const QStringList lines = ui->pteServices->toPlainText().split('\n');
-    for (const QString &line : lines)
+        const int id = readInt(ui->leId, "Введіть ціле число в поле ID.");
+        const int number = readInt(ui->leNumber, "Введіть ціле число в поле номера.");
+        const int floor = readInt(ui->leFloor, "Введіть ціле число в поле поверху.");
+        const int rooms = readInt(ui->leRooms, "Введіть цілу кількість кімнат.");
+        const double price = readDouble(ui->lePricePerDay, "Введіть число в поле ціни.");
+
+        vector<string> services;
+        const QStringList lines = ui->pteServices->toPlainText().split('\n');
+        for (const QString &line : lines)
+        {
+            const QString service = line.trimmed();
+            if (!service.isEmpty())
+                services.push_back(service.toStdString());
+        }
+
+        HotelRoom *room = new HotelRoom(id, number, floor, rooms, street.toStdString(), price, services);
+        hotelRoomCreated(room);
+    }
+    catch (const invalid_argument &error)
     {
-        const QString service = line.trimmed();
-        if (!service.isEmpty())
-            services.push_back(service.toStdString());
+        qWarning("Введення даних готельного номера: %s", error.what());
+        QMessageBox::warning(this, "Дані готельного номера", QString::fromUtf8(error.what()));
     }
-
-    HotelRoom *room = new HotelRoom(id, number, floor, rooms, street.toStdString(), price, services);
-    hotelRoomCreated(room);
-    accept();
 }
 
 MainWindow::MainWindow(QWidget *parent)
@@ -123,6 +166,8 @@ MainWindow::MainWindow(QWidget *parent)
     , apartmentListDialog(new QDialog(this))
     , hotelRoomListDialog(new QDialog(this))
 {
+    qSetMessagePattern("%{time yyyy-MM-dd hh:mm:ss} [%{type}] %{message}");
+    qInstallMessageHandler(writeLog);
     ui->setupUi(this);
 
     Ui_ApartmentListDialog apartmentListUi;
@@ -141,20 +186,24 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(ui->pbExit, &QPushButton::clicked, this, &MainWindow::close);
 
-    database.connectToDataBase();
-    if (!database.getDB().isOpen() || !database.createTables())
+    try
     {
+        database.connectToDataBase();
+        database.createTables();
+        apartmentModel = setupTable(apartmentListUi.tvApartments, database.getDB(), "apartments",
+                                    {"ID", "Номер", "Поверх", "Кімнати", "Вулиця", "Площа, м²",
+                                     "Сонячна сторона (0/1)", "Кутова (0/1)"});
+        hotelRoomModel = setupTable(hotelRoomListUi.tvHotelRooms, database.getDB(), "hotel_rooms",
+                                    {"ID", "Номер", "Поверх", "Кімнати", "Вулиця", "Ціна за добу", "Послуги"});
+    }
+    catch (const runtime_error &error)
+    {
+        qCritical("Підготовка бази даних SQLite: %s", error.what());
         ui->pbCreateApartment->setEnabled(false);
         ui->pbCreateHotelRoom->setEnabled(false);
-        QMessageBox::warning(this, "SQLite", "Не вдалося відкрити базу даних або створити таблиці.");
-        return;
+        QMessageBox::warning(this, "SQLite", "Не вдалося відкрити базу даних або підготувати таблиці. "
+                                            "Подробиці записано в logfile.txt.");
     }
-
-    apartmentModel = setupTable(apartmentListUi.tvApartments, database.getDB(), "apartments",
-                                {"ID", "Номер", "Поверх", "Кімнати", "Вулиця", "Площа, м²",
-                                 "Сонячна сторона (0/1)", "Кутова (0/1)"});
-    hotelRoomModel = setupTable(hotelRoomListUi.tvHotelRooms, database.getDB(), "hotel_rooms",
-                                {"ID", "Номер", "Поверх", "Кімнати", "Вулиця", "Ціна за добу", "Послуги"});
 }
 
 MainWindow::~MainWindow()
@@ -168,33 +217,55 @@ MainWindow::~MainWindow()
 void MainWindow::openApartmentDialog()
 {
     ApartmentDialog dialog(this);
-    connect(&dialog, &ApartmentDialog::apartmentCreated, this, &MainWindow::addApartment);
+    connect(&dialog, &ApartmentDialog::apartmentCreated, this, [this, &dialog](Apartment *apartment) {
+        if (addApartment(apartment))
+            dialog.accept();
+    });
     dialog.exec();
 }
 
 void MainWindow::openHotelRoomDialog()
 {
     HotelRoomDialog dialog(this);
-    connect(&dialog, &HotelRoomDialog::hotelRoomCreated, this, &MainWindow::addHotelRoom);
+    connect(&dialog, &HotelRoomDialog::hotelRoomCreated, this, [this, &dialog](HotelRoom *room) {
+        if (addHotelRoom(room))
+            dialog.accept();
+    });
     dialog.exec();
 }
 
-void MainWindow::addApartment(Apartment *apartment)
+bool MainWindow::addApartment(Apartment *apartment)
 {
-    const bool saved = database.inserIntoTable(*apartment);
+    bool saved = false;
+    try
+    {
+        saved = database.inserIntoTable(*apartment);
+    }
+    catch (const runtime_error &error)
+    {
+        qWarning("Збереження квартири (ID %d): %s", apartment->getId(), error.what());
+        QMessageBox::warning(this, "SQLite", QString::fromUtf8(error.what()));
+    }
     delete apartment;
     if (saved)
-        apartmentModel->select();
-    else
-        QMessageBox::warning(this, "SQLite", "Не вдалося зберегти квартиру. Перевірте, чи її ID унікальний.");
+        refreshTable(apartmentModel, this);
+    return saved;
 }
 
-void MainWindow::addHotelRoom(HotelRoom *room)
+bool MainWindow::addHotelRoom(HotelRoom *room)
 {
-    const bool saved = database.inserIntoTable(*room);
+    bool saved = false;
+    try
+    {
+        saved = database.inserIntoTable(*room);
+    }
+    catch (const runtime_error &error)
+    {
+        qWarning("Збереження готельного номера (ID %d): %s", room->getId(), error.what());
+        QMessageBox::warning(this, "SQLite", QString::fromUtf8(error.what()));
+    }
     delete room;
     if (saved)
-        hotelRoomModel->select();
-    else
-        QMessageBox::warning(this, "SQLite", "Не вдалося зберегти номер. Перевірте, чи його ID унікальний.");
+        refreshTable(hotelRoomModel, this);
+    return saved;
 }

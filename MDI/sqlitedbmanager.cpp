@@ -2,16 +2,26 @@
 #include "Apartment.h"
 #include "HotelRoom.h"
 
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QStringList>
+#include <stdexcept>
 
 using namespace std;
+
+static bool checkQuery(bool ok, const QSqlQuery &query)
+{
+    if (!ok)
+        throw runtime_error(query.lastError().text().toStdString());
+    return ok;
+}
 
 void SqliteDBManager::connectToDataBase()
 {
     db = QSqlDatabase::addDatabase("QSQLITE", "mdi");
     db.setDatabaseName("mdi.sqlite");
-    db.open();
+    if (!db.open())
+        throw runtime_error(db.lastError().text().toStdString());
 }
 
 void SqliteDBManager::closeDataBase()
@@ -31,20 +41,19 @@ QSqlDatabase SqliteDBManager::getDB() const
 bool SqliteDBManager::createTables()
 {
     QSqlQuery query(db);
-    return query.exec("CREATE TABLE IF NOT EXISTS apartments ("
-                      "id INTEGER PRIMARY KEY, number INTEGER, floor INTEGER, rooms INTEGER, "
-                      "street TEXT, area REAL, sunny_side INTEGER, corner INTEGER)")
-        && query.exec("CREATE TABLE IF NOT EXISTS hotel_rooms ("
-                      "id INTEGER PRIMARY KEY, number INTEGER, floor INTEGER, rooms INTEGER, "
-                      "street TEXT, price_per_day REAL, services TEXT)");
+    checkQuery(query.exec("CREATE TABLE IF NOT EXISTS apartments ("
+                          "id INTEGER PRIMARY KEY, number INTEGER, floor INTEGER, rooms INTEGER, "
+                          "street TEXT, area REAL, sunny_side INTEGER, corner INTEGER)"), query);
+    return checkQuery(query.exec("CREATE TABLE IF NOT EXISTS hotel_rooms ("
+                                 "id INTEGER PRIMARY KEY, number INTEGER, floor INTEGER, rooms INTEGER, "
+                                 "street TEXT, price_per_day REAL, services TEXT)"), query);
 }
 
 bool SqliteDBManager::inserIntoTable(const Apartment &apartment)
 {
     QSqlQuery query(db);
-    if (!query.prepare("INSERT INTO apartments (id, number, floor, rooms, street, area, sunny_side, corner) "
-                       "VALUES (?, ?, ?, ?, ?, ?, ?, ?)"))
-        return false;
+    checkQuery(query.prepare("INSERT INTO apartments (id, number, floor, rooms, street, area, sunny_side, corner) "
+                             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)"), query);
 
     query.addBindValue(apartment.getId());
     query.addBindValue(apartment.getNumber());
@@ -54,7 +63,7 @@ bool SqliteDBManager::inserIntoTable(const Apartment &apartment)
     query.addBindValue(apartment.getArea());
     query.addBindValue(apartment.isSunnySide() ? 1 : 0);
     query.addBindValue(apartment.isCorner() ? 1 : 0);
-    return query.exec();
+    return checkQuery(query.exec(), query);
 }
 
 bool SqliteDBManager::inserIntoTable(const HotelRoom &room)
@@ -64,9 +73,8 @@ bool SqliteDBManager::inserIntoTable(const HotelRoom &room)
         services.append(QString::fromStdString(service));
 
     QSqlQuery query(db);
-    if (!query.prepare("INSERT INTO hotel_rooms (id, number, floor, rooms, street, price_per_day, services) "
-                       "VALUES (?, ?, ?, ?, ?, ?, ?)"))
-        return false;
+    checkQuery(query.prepare("INSERT INTO hotel_rooms (id, number, floor, rooms, street, price_per_day, services) "
+                             "VALUES (?, ?, ?, ?, ?, ?, ?)"), query);
 
     query.addBindValue(room.getId());
     query.addBindValue(room.getNumber());
@@ -75,5 +83,5 @@ bool SqliteDBManager::inserIntoTable(const HotelRoom &room)
     query.addBindValue(QString::fromStdString(room.getStreet()));
     query.addBindValue(room.getPricePerDay());
     query.addBindValue(services.join('\n'));
-    return query.exec();
+    return checkQuery(query.exec(), query);
 }
